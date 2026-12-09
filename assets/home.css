@@ -61,3 +61,10 @@ a.cat:hover{border-color:var(--c)}
 .contact{background:radial-gradient(circle at 12% 20%,rgba(249,115,22,.3),transparent 40%),linear-gradient(125deg,#1e1b6b,#0f4c81 60%,#0f766e)}
 .contact a.map{color:#fde68a}
 .big{background:#f97316;color:#fff;box-shadow:0 8px 20px rgba(249,115,22,.4)}
+
+/* ===== 신뢰 정보 띠 컴팩트 ===== */
+.trust{margin-top:-30px}
+.trust div{padding:10px 16px}
+.trust b{font-size:11px;margin-bottom:2px}
+.trust span{font-size:13.5px;white-space:nowrap}
+@media(max-width:820px){.trust span{white-space:normal}.trust div{padding:9px 14px}}
