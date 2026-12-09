@@ -15,7 +15,7 @@ window.SITE = {
 // external: true 이면 새 탭으로 열림
 window.CATEGORIES = [
   { id: "shop",     icon: "🏪", title: "상가 임대",       tag: "임대", desc: "도안동 상가 매물 지도·평형별 검색",
-    url: "https://mohkyun33.github.io/doan-map/", status: "active" },
+    url: "shop/", status: "active" },
   { id: "oneroom",  icon: "🛏️", title: "원투룸 임대",     tag: "임대", desc: "도안동 원룸·투룸 임대 매물",
     url: "oneroom/", status: "active" },
   { id: "apt",      icon: "🏢", title: "아파트 전월세/매매", tag: "임대·매매", desc: "도안동 아파트 전세·월세·매매 상담",
