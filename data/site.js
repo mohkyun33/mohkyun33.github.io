@@ -1,0 +1,26 @@
+// 사이트 공통 정보 — 전화번호/주소가 바뀌면 여기만 수정하세요.
+window.SITE = {
+  name: "도안동 프라임부동산",
+  tagline: "대전 서구 도안동 일원 부동산 중개",
+  phone: "010-5788-0894",
+  office: "프라임부동산중개",
+  ceo: "모형균",
+  license: "30170-2023-00127",
+  address: "대전시 서구 용소로 39(도안동 1905), 1층"
+};
+
+// 메뉴/카드 목록 — 새 매물 종류는 항목 1개만 추가하면 메인 카드와 상단 메뉴에 자동 반영됩니다.
+// status: "active"(클릭 가능) | "soon"(준비중, 클릭 불가)
+// external: true 이면 새 탭으로 열림
+window.CATEGORIES = [
+  { id: "shop",     icon: "🏪", title: "상가 임대",       desc: "도안동 상가 매물 지도·평형별 검색",
+    url: "https://mohkyun33.github.io/doan-map/", status: "active" },
+  { id: "oneroom",  icon: "🛏️", title: "원투룸 임대",     desc: "도안동 원룸·투룸 임대 매물",
+    url: "oneroom/", status: "active" },
+  { id: "apt",      icon: "🏢", title: "아파트 임대",     desc: "아파트 전·월세 매물",
+    url: "apt/", status: "soon" },
+  { id: "building", icon: "🏘️", title: "다가구/건물 매매", desc: "다가구주택·꼬마빌딩 매매",
+    url: "building/", status: "soon" },
+  { id: "land",     icon: "🌱", title: "토지",            desc: "토지 매매 매물",
+    url: "land/", status: "soon" }
+];
