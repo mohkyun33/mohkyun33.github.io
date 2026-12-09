@@ -10,6 +10,10 @@ window.SITE = {
   addressShort: "대전시 서구 용소로 39, 1층"
 };
 
+// 통합 매물장 웹앱 주소 (Apps Script 배포 후 나오는 https://script.google.com/macros/s/.../exec 를 따옴표 안에 붙여넣기)
+// 비워 두면 예전 방식(상가: 예전 구글시트 직접 / 원투룸: 예전 Apps Script)으로 그대로 동작합니다.
+window.LISTING_API = "";
+
 // 메뉴/카드 목록 — 새 매물 종류는 항목 1개만 추가하면 메인 카드와 상단 메뉴에 자동 반영됩니다.
 // status: "active"(클릭 가능) | "soon"(준비중, 클릭 불가)
 // external: true 이면 새 탭으로 열림

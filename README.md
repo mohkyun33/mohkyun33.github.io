@@ -3,19 +3,32 @@
 ## 구조
 ```
 index.html            메인 페이지
-data/site.js          전화/주소/등록번호 + 메뉴 목록(CATEGORIES)  <- 주로 여기만 수정
-assets/header.css     공통 상단 메뉴 디자인 (모든 페이지가 사용 - 삭제 금지)
+data/site.js          전화/주소/등록번호 + 통합 매물장 주소(LISTING_API) + 메뉴 목록(CATEGORIES)  <- 주로 여기만 수정
+assets/header.css     공통 상단 메뉴 디자인
 assets/home.css       메인 페이지 디자인
 assets/style.css      하위 페이지 공통 디자인
 assets/site.js        공통 메뉴/푸터/카드 렌더링
-shop/                 상가 임대 페이지 (index.html 1개, 지도+구글시트 매물 연동)
-oneroom/              원투룸 임대 페이지 (index.html, style.css, app.js)
-apt/index.html        아파트 전월세/매매 페이지 (준비중 템플릿)
+assets/listing.js     매물 목록 공통 화면 (원투룸/아파트/건물/토지가 함께 사용)
+assets/listing.css    매물 목록 공통 디자인
+shop/index.html       상가 임대 페이지 (지도 + 매물 목록, 이 파일 하나로 동작)
+oneroom/index.html    원투룸 임대 페이지
+apt/index.html        아파트 전월세/매매 페이지   (메뉴에서는 아직 "준비중")
+building/index.html   다가구/건물 매매 페이지     (메뉴에서는 아직 "준비중")
+land/index.html       토지 페이지                (메뉴에서는 아직 "준비중")
 ```
+
+## 매물 데이터 (통합 매물장)
+- 매물은 구글시트 "도안 프라임 통합매물장" 한 파일에서 관리합니다. 탭: 상가 / 원투룸 / 아파트 / 건물 / 토지
+- 홈페이지는 시트를 직접 읽지 않고, 시트에 연결된 Apps Script 웹앱(`window.LISTING_API`)이 **공개 열만** 내려줍니다.
+  연락처·비밀번호·메모 등 내부 열은 홈페이지로 나가지 않습니다.
+- 각 페이지는 탭 이름으로 데이터를 요청합니다: 상가 → `?sheet=상가`, 원투룸 → `?sheet=원투룸` ...
+- `data/site.js` 의 `window.LISTING_API` 가 비어 있으면 예전 방식(예전 상가 시트 / 예전 원투룸 Apps Script)으로 동작합니다.
+  (통합이 끝나 안정적으로 쓰는 것을 확인한 뒤에는 예전 시트와 예전 스크립트를 삭제/비공개 처리해도 됩니다.)
+- 설정 방법은 별도로 전달된 「통합매물장_설정안내」 문서를 보세요. 스크립트 원본은 구글시트의 Apps Script(Code.gs)에 들어 있습니다.
 
 ## 배포 / 업데이트
 1. 저장소 `mohkyun33.github.io` 에서 Add file -> Upload files
-2. 압축을 푼 폴더의 **내용물**(index.html, assets, data, shop, oneroom, apt)을 끌어다 놓기
+2. 압축을 푼 폴더의 **내용물**(index.html, assets, data, shop, oneroom, apt, building, land)을 끌어다 놓기
 3. 같은 이름 파일은 덮어쓰기 -> Commit changes
 4. 2~3분 뒤 Ctrl+F5 로 새로고침
 (Settings -> Pages 는 이미 main / root 로 설정되어 있어야 함)
@@ -23,13 +36,11 @@ apt/index.html        아파트 전월세/매매 페이지 (준비중 템플릿)
 ## 자주 하는 수정
 - 전화번호/주소/등록번호: data/site.js 의 SITE 부분
 - 메뉴·카드 문구: data/site.js 의 CATEGORIES (status "soon" -> "active" 로 바꾸면 클릭 가능)
-- 새 매물 종류 페이지: apt/index.html 을 복사해 폴더명 변경 후 CATEGORIES 에 항목 추가
+- 새 분류 공개: 시트에 매물 입력 -> data/site.js 에서 해당 분류의 status 를 "active" 로
 - 사무소 사진 등 이미지: images/ 폴더를 만들어 올린 뒤 CSS 에서 url(../images/파일명) 로 사용
 
 ## 참고
-- 상가 페이지는 shop/ 에 완전히 통합되었습니다(지도·구글시트 연동·필터 등 기능 동일). 별도 저장소 doan-map 은
-  삭제해도 이 사이트에는 영향이 없습니다.
-- 상가 매물 데이터는 shop/index.html 안의 Google 시트 설정(SHEET_ID 등)에서 불러옵니다.
-- 원투룸 매물은 oneroom/app.js 맨 위의 Apps Script URL 에서 불러옵니다.
+- 상가 페이지는 shop/ 에 완전히 통합되었습니다. 별도 저장소 doan-map 은 삭제해도 이 사이트에 영향이 없습니다.
 - 상가 지도는 카카오 JavaScript 키(shop/index.html 맨 위 KAKAO_JS_KEY)를 사용합니다. 카카오 개발자센터의 플랫폼(Web) 도메인에
-  https://mohkyun33.github.io 가 등록되어 있어야 합니다(기존과 동일 도메인이므로 추가 작업 불필요).
+  https://mohkyun33.github.io 가 등록되어 있어야 합니다.
+- oneroom/app.js, oneroom/style.css 는 assets/listing.js, assets/listing.css 로 대체되어 더 이상 쓰이지 않습니다(저장소에 남아 있으면 삭제해도 됩니다).

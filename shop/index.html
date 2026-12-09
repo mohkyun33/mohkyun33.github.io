@@ -856,7 +856,7 @@
     #site-header { margin: -16px -16px 16px; }
     @media (max-width: 600px) { #site-header { margin: -10px -10px 10px; } }
   </style>
-  <link rel="stylesheet" href="../assets/header.css?v=r6" />
+  <link rel="stylesheet" href="../assets/header.css?v=r7" />
 </head>
 <body data-root="../" data-page="shop">
   <header id="site-header"></header>
@@ -933,8 +933,8 @@
     </footer>
   </div>
 
-  <script src="../data/site.js?v=r6"></script>
-  <script src="../assets/site.js?v=r6"></script>
+  <script src="../data/site.js?v=r7"></script>
+  <script src="../assets/site.js?v=r7"></script>
   <script>
     /* =====================================================
        ★★★ 여기만 본인 값으로 바꾸세요 ★★★
@@ -1556,36 +1556,112 @@
       renderMapBalloons(true);
     }
 
+    // ===== 통합 매물장(Apps Script) 연동 =====
+    // data/site.js 의 LISTING_API 가 채워져 있으면 통합 매물장의 "상가" 탭을 사용하고,
+    // 비어 있으면 예전 방식(위 SHEET_CONFIG 의 구글시트 직접 읽기)으로 동작합니다.
+    const LISTING_API = String(window.LISTING_API || "").trim();
+    const SHOP_SHEET_NAME = "상가";
+    const SHOP_CACHE_KEY = "doan_shop_items_v2";
+
+    // 통합 매물장 항목 → 기존 normalizeProperty 가 이해하는 행 형태
+    function apiItemToRow(it) {
+      const g = (k) => String(it[k] == null ? "" : it[k]).trim();
+      return {
+        "소재지": g("소재지"), "면적": g("면적"), "가격": g("가격"),
+        "중개대상물종류(근생,판매시설등)": g("종류"), "거래형태": g("거래형태"),
+        "층수/총층수": g("층/총층"), "입주가능일": g("입주가능일"), "방향": g("방향"),
+        "방수/욕실수": g("방수/욕실수"), "사용승인일": g("사용승인일"),
+        "특징/옵션": g("매물명/특징"), "지도용주소": g("지도용주소"), "매물번호": g("매물번호"),
+        "사진": g("사진").split(/[\s,;|]+/).filter(Boolean).join(",")
+      };
+    }
+
+    function isShopRowValid(r) {
+      const area = String(r["면적"] || r.areaSqm || "").trim();
+      const price = String(r["가격"] || r.depositRent || "").trim();
+      return area !== "" && price !== "";
+    }
+
+    function shopPropertiesFromItems(items) {
+      return items.map(apiItemToRow).filter(isShopRowValid).map(normalizeProperty).reverse();
+    }
+
+    function fetchByJsonp(baseUrl) {
+      return new Promise((resolve, reject) => {
+        const cb = `primeShopCb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+        const script = document.createElement("script");
+        const cleanup = () => {
+          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const tid = setTimeout(() => { cleanup(); reject(new Error("응답 시간 초과")); }, 12000);
+        window[cb] = (data) => { clearTimeout(tid); cleanup(); resolve(data); };
+        script.onerror = () => { clearTimeout(tid); cleanup(); reject(new Error("JSONP 로드 실패")); };
+        script.src = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}callback=${cb}&t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function fetchListingApi(baseUrl) {
+      try {
+        const res = await fetch(`${baseUrl}${baseUrl.includes("?") ? "&" : "?"}t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (_) {
+        return await fetchByJsonp(baseUrl);
+      }
+    }
+
     async function loadPropertiesData() {
-      propertiesData = DEFAULT_PROPERTIES.map(normalizeProperty).reverse();
+      // 통합 매물장 사용 시: 지난 방문 때 저장해 둔 실제 매물이 있으면 샘플 대신 먼저 보여줌
+      let cachedItems = null;
+      if (LISTING_API) {
+        try {
+          const c = JSON.parse(localStorage.getItem(SHOP_CACHE_KEY) || "null");
+          if (c && Array.isArray(c.items) && c.items.length) {
+            const list = shopPropertiesFromItems(c.items);
+            if (list.length) { cachedItems = c.items; propertiesData = list; }
+          }
+        } catch (_) {}
+      }
+      if (!cachedItems) propertiesData = DEFAULT_PROPERTIES.map(normalizeProperty).reverse();
       currentPage = 1;
       renderProperties();
       startCardPhotoRotation();
 
       if (SHEET_CONFIG.enabled) {
         try {
-          let rows = [];
-          if (SHEET_CONFIG.gvizUrl) {
-            const res = await fetch(SHEET_CONFIG.gvizUrl, { cache: "no-store" });
-            rows = parseGvizResponse(await res.text());
-          } else if (SHEET_CONFIG.csvUrl) {
-            const res = await fetch(SHEET_CONFIG.csvUrl, { cache: "no-store" });
-            rows = parseCsvText(await res.text());
-          }
+          if (LISTING_API) {
+            const data = await fetchListingApi(`${LISTING_API}${LISTING_API.includes("?") ? "&" : "?"}sheet=${encodeURIComponent(SHOP_SHEET_NAME)}`);
+            if (!data || data.ok === false || !Array.isArray(data.items)) {
+              throw new Error(data && data.error ? data.error : "통합 매물장 응답 형식 오류");
+            }
+            if (!cachedItems || JSON.stringify(cachedItems) !== JSON.stringify(data.items)) {
+              propertiesData = shopPropertiesFromItems(data.items); // 매물이 0건이어도 샘플이 아닌 '없음'으로 표시
+              currentPage = 1;
+              renderProperties();
+            }
+            try { localStorage.setItem(SHOP_CACHE_KEY, JSON.stringify({ t: Date.now(), items: data.items })); } catch (_) {}
+          } else {
+            let rows = [];
+            if (SHEET_CONFIG.gvizUrl) {
+              const res = await fetch(SHEET_CONFIG.gvizUrl, { cache: "no-store" });
+              rows = parseGvizResponse(await res.text());
+            } else if (SHEET_CONFIG.csvUrl) {
+              const res = await fetch(SHEET_CONFIG.csvUrl, { cache: "no-store" });
+              rows = parseCsvText(await res.text());
+            }
 
-          const validRows = rows.filter((r) => {
-            const area = String(r["면적"] || r.areaSqm || "").trim();
-            const price = String(r["가격"] || r.depositRent || "").trim();
-            return area !== "" && price !== "";
-          });
+            const validRows = rows.filter(isShopRowValid);
 
-          if (validRows.length > 0) {
-            propertiesData = validRows.map(normalizeProperty).reverse();
-            currentPage = 1;
-            renderProperties();
+            if (validRows.length > 0) {
+              propertiesData = validRows.map(normalizeProperty).reverse();
+              currentPage = 1;
+              renderProperties();
+            }
           }
         } catch (err) {
-          console.warn("Google Sheets 불러오기 실패(기본 데이터 사용):", err);
+          console.warn("매물장 불러오기 실패(저장본/기본 데이터 사용):", err);
         }
       }
 
