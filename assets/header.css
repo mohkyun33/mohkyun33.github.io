@@ -6,9 +6,9 @@
 #site-header .brand{font-weight:800;font-size:18px}
 #site-header nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
 #site-header .nav-i{padding:6px 10px;border-radius:8px;font-size:14px;display:inline-block;white-space:nowrap}
-#site-header a.nav-i:hover,#site-header .nav-i.on{background:#0b5fff;color:#fff}
+#site-header a.nav-i:hover,#site-header .nav-i.on{background:#0f6b72;color:#fff}
 #site-header .nav-i.off{color:#6b7280;opacity:.6}
-#site-header .call{font-weight:700;color:#0b5fff;white-space:nowrap}
+#site-header .call{font-weight:700;color:#0f6b72;white-space:nowrap}
 /* 모바일: 1줄(상호+전화) + 1줄(메뉴, 옆으로 밀어서 보기)로 높이 최소화, 준비중 메뉴는 숨김 */
 @media(max-width:600px){
   #site-header .bar{padding:6px 12px;gap:2px 8px}

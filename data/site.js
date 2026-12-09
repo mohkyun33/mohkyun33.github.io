@@ -13,14 +13,14 @@ window.SITE = {
 // status: "active"(클릭 가능) | "soon"(준비중, 클릭 불가)
 // external: true 이면 새 탭으로 열림
 window.CATEGORIES = [
-  { id: "shop",     icon: "🏪", title: "상가 임대",       desc: "도안동 상가 매물 지도·평형별 검색",
+  { id: "shop",     icon: "🏪", title: "상가 임대",       tag: "임대", desc: "도안동 상가 매물 지도·평형별 검색",
     url: "https://mohkyun33.github.io/doan-map/", status: "active" },
-  { id: "oneroom",  icon: "🛏️", title: "원투룸 임대",     desc: "도안동 원룸·투룸 임대 매물",
+  { id: "oneroom",  icon: "🛏️", title: "원투룸 임대",     tag: "임대", desc: "도안동 원룸·투룸 임대 매물",
     url: "oneroom/", status: "active" },
-  { id: "apt",      icon: "🏢", title: "아파트 임대",     desc: "아파트 전·월세 매물",
+  { id: "apt",      icon: "🏢", title: "아파트 전월세/매매", tag: "임대·매매", desc: "도안동 아파트 전세·월세·매매 상담",
     url: "apt/", status: "soon" },
-  { id: "building", icon: "🏘️", title: "다가구/건물 매매", desc: "다가구주택·꼬마빌딩 매매",
+  { id: "building", icon: "🏘️", title: "다가구/건물 매매", tag: "매매", desc: "다가구주택·꼬마빌딩 매매",
     url: "building/", status: "soon" },
-  { id: "land",     icon: "🌱", title: "토지",            desc: "토지 매매 매물",
+  { id: "land",     icon: "🌱", title: "토지",            tag: "매매", desc: "토지 매매 매물",
     url: "land/", status: "soon" }
 ];
