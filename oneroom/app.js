@@ -3,6 +3,7 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8DAVms2e47kFu
 const ITEMS_PER_PAGE = 8;
 const PAGE_GROUP_SIZE = 5;
 const SLIDE_INTERVAL_MS = 3000;
+const CACHE_KEY = "oneroom_rows_v1";
 
 let listings = [];
 let currentPage = 1;
@@ -30,6 +31,7 @@ function parsePhotoUrls(rawText) {
     .filter((u) => /^https?:\/\//i.test(u)).map(normalizeDriveImageUrl);
 }
 
+// 사진 슬라이드: 첫 사진만 먼저 불러오고, 다음 사진은 넘어가기 직전에 미리 불러옵니다.
 function initPhotoSliders() {
   clearSlideTimers();
   document.querySelectorAll('.card-thumb[data-multi-photo="true"]').forEach((box, idx) => {
@@ -37,13 +39,20 @@ function initPhotoSliders() {
     const dots = box.querySelectorAll(".slide-dot");
     if (imgs.length < 2) return;
     let cur = 0;
+    const ensure = (i) => {
+      const im = imgs[i];
+      if (im && im.dataset.src) { im.src = im.dataset.src; im.removeAttribute("data-src"); }
+    };
     const startTimeout = setTimeout(() => {
+      ensure(1);
       const timer = setInterval(() => {
         imgs[cur].classList.remove("active");
         if (dots[cur]) dots[cur].classList.remove("active");
         cur = (cur + 1) % imgs.length;
+        ensure(cur);
         imgs[cur].classList.add("active");
         if (dots[cur]) dots[cur].classList.add("active");
+        ensure((cur + 1) % imgs.length);
       }, SLIDE_INTERVAL_MS);
       slideTimers.push(timer);
     }, idx * 250);
@@ -116,12 +125,16 @@ function renderPagination(totalItems) {
   });
 }
 
-function renderThumbHtml(item) {
+// 첫 사진만 바로 불러오고(data-src 없음), 나머지는 data-src로 두었다가 슬라이드 직전에 불러옵니다.
+function renderThumbHtml(item, cardIdx) {
   const urls = item.photoUrls || [];
   if (urls.length === 0)
     return `<div class="photo-placeholder"><div class="label">사진 준비중</div><div class="code">${escapeHtml(item.listingNo)}</div></div>`;
-  const imgs = urls.map((u, i) =>
-    `<img src="${escapeHtml(u)}" alt="${escapeHtml(item.title)} 사진 ${i + 1}" class="${i === 0 ? "active" : ""}" loading="lazy" onerror="this.remove();" />`).join("");
+  const imgs = urls.map((u, i) => {
+    const attr = i === 0 ? "src" : "data-src";
+    const load = i === 0 && cardIdx < 2 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+    return `<img ${attr}="${escapeHtml(u)}" alt="${escapeHtml(item.title)} 사진 ${i + 1}" class="${i === 0 ? "active" : ""}" ${load} decoding="async" onerror="this.remove();" />`;
+  }).join("");
   const dots = urls.length >= 2
     ? `<div class="slide-dots">${urls.map((_, i) => `<span class="slide-dot ${i === 0 ? "active" : ""}"></span>`).join("")}</div>` : "";
   return imgs + dots;
@@ -141,11 +154,11 @@ function render() {
     return;
   }
   const s = (currentPage - 1) * ITEMS_PER_PAGE;
-  grid.innerHTML = filtered.slice(s, s + ITEMS_PER_PAGE).map((item) => {
+  grid.innerHTML = filtered.slice(s, s + ITEMS_PER_PAGE).map((item, n) => {
     const multi = (item.photoUrls || []).length >= 2;
     return `
     <article class="listing-card">
-      <div class="card-thumb" data-multi-photo="${multi}">${renderThumbHtml(item)}</div>
+      <div class="card-thumb" data-multi-photo="${multi}">${renderThumbHtml(item, n)}</div>
       <div class="card-body">
         <div class="badge-row"><span class="trade-badge">${escapeHtml(item.tradeType)}</span><span class="kind-text">${escapeHtml(item.kind)}</span></div>
         <div class="price-text">${escapeHtml(item.price)}</div>
@@ -197,20 +210,30 @@ async function fetchSheetData(url) {
   }
 }
 
+function applyRows(rows) {
+  // 1행(헤더) 제외, 유효 행만, 최신 매물이 앞 페이지로 오도록 역순
+  listings = rows.length <= 1 ? [] : rows.slice(1).filter(isValidListingRow).map(mapRow).reverse();
+}
+
 async function loadListings() {
   const grid = document.getElementById("listing-grid");
   const countEl = document.getElementById("result-count");
+  // 1) 지난 방문 때 저장해 둔 매물이 있으면 즉시 표시 (재방문은 거의 바로 보임)
+  let cached = null, shown = false;
+  try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (_) {}
+  if (cached && Array.isArray(cached.rows) && cached.rows.length > 1) {
+    applyRows(cached.rows); currentPage = 1; render(); shown = true;
+  }
+  // 2) 최신 데이터를 받아서 달라졌을 때만 화면 갱신
   try {
     const data = await fetchSheetData(APPS_SCRIPT_URL);
     if (!data || data.ok === false || !Array.isArray(data.rows))
       throw new Error(data && data.error ? data.error : "시트 데이터 형식 오류");
-    const rows = data.rows;
-    if (rows.length <= 1) { listings = []; render(); return; }
-    // 1행(헤더) 제외, 유효 행만, 최신 매물이 앞 페이지로 오도록 역순
-    listings = rows.slice(1).filter(isValidListingRow).map(mapRow).reverse();
-    currentPage = 1;
-    render();
+    const changed = !shown || JSON.stringify(cached.rows) !== JSON.stringify(data.rows);
+    if (changed) { const keep = currentPage; applyRows(data.rows); currentPage = shown ? keep : 1; render(); }
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), rows: data.rows })); } catch (_) {}
   } catch (err) {
+    if (shown) return; // 저장본이 이미 보이는 중이면 조용히 유지
     countEl.textContent = "불러오기 실패";
     grid.innerHTML = `<div class="status-msg">매물 데이터를 불러오지 못했습니다.<br>Apps Script 웹 앱 배포 권한('액세스 권한: 모든 사용자')과 URL을 확인해 주세요.<br><small style="color:#64748b;">상세: ${escapeHtml(err.message)}</small></div>`;
     document.getElementById("pagination").innerHTML = "";
