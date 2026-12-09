@@ -1,10 +1,21 @@
-/* 공통 상단 메뉴 전용 스타일 (다른 페이지의 디자인과 충돌하지 않도록 #site-header 안에만 적용) */
-#site-header{position:sticky;top:0;z-index:900;background:#fff;border-bottom:1px solid #e5e7eb;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.4}
-#site-header .bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;max-width:1180px;margin:0 auto}
+/* 공통 상단 메뉴 전용 스타일 (#site-header 안에만 적용 → 다른 페이지 디자인과 충돌 없음)
+   스크롤 시 고정되지 않고 페이지와 함께 올라갑니다. */
+#site-header{background:#fff;border-bottom:1px solid #e5e7eb;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.4}
+#site-header .bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:10px 20px;max-width:1180px;margin:0 auto}
 #site-header a{color:#1b1f24;text-decoration:none}
 #site-header .brand{font-weight:800;font-size:18px}
 #site-header nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
-#site-header .nav-i{padding:6px 10px;border-radius:8px;font-size:14px;display:inline-block}
+#site-header .nav-i{padding:6px 10px;border-radius:8px;font-size:14px;display:inline-block;white-space:nowrap}
 #site-header a.nav-i:hover,#site-header .nav-i.on{background:#0b5fff;color:#fff}
 #site-header .nav-i.off{color:#6b7280;opacity:.6}
-#site-header .call{font-weight:700;color:#0b5fff}
+#site-header .call{font-weight:700;color:#0b5fff;white-space:nowrap}
+/* 모바일: 1줄(상호+전화) + 1줄(메뉴, 옆으로 밀어서 보기)로 높이 최소화, 준비중 메뉴는 숨김 */
+@media(max-width:600px){
+  #site-header .bar{padding:6px 12px;gap:2px 8px}
+  #site-header .brand{font-size:15px;flex:1}
+  #site-header .call{order:2;font-size:13px}
+  #site-header nav{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;scrollbar-width:none}
+  #site-header nav::-webkit-scrollbar{display:none}
+  #site-header .nav-i{padding:5px 10px;font-size:13px;flex:none}
+  #site-header .nav-i.off{display:none}
+}
