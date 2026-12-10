@@ -1848,7 +1848,7 @@
 
       card.innerHTML = `
         <div class="card-thumb ${hasValidPhoto ? "" : "is-placeholder"}">
-          <img src="${imgSrc}" alt="${areaLabel} ${item.location} 상가 매물" loading="lazy" />
+          <img src="${imgSrc}" alt="${areaLabel} ${item.location} 상가 매물" loading="lazy" referrerpolicy="no-referrer" />
           ${!hasValidPhoto ? renderPreparingOverlayHTML() : ""}
           <div class="card-badges">
             <span class="badge lease">${item.type}</span>

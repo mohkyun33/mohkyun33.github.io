@@ -26,10 +26,15 @@
     var t = String(url || "").trim();
     if (!t) return "";
     var f = t.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-    if (f && f[1]) return "https://drive.google.com/thumbnail?id=" + f[1] + "&sz=w1000";
+    if (f && f[1]) return "https://lh3.googleusercontent.com/d/" + f[1] + "=w1000";
     var p = t.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-    if (p && p[1] && t.indexOf("drive.google.com") >= 0) return "https://drive.google.com/thumbnail?id=" + p[1] + "&sz=w1000";
+    if (p && p[1] && t.indexOf("drive.google.com") >= 0) return "https://lh3.googleusercontent.com/d/" + p[1] + "=w1000";
     return t;
+  }
+  // 직접 주소가 막히는 브라우저(삼성 인터넷 등)에 대비한 대체 주소
+  function altPhotoUrl(u) {
+    var m = String(u).match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+    return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1000" : "";
   }
   function parsePhotoUrls(raw) {
     if (!raw) return [];
@@ -110,7 +115,7 @@
     var imgs = urls.map(function (u, i) {
       var attr = i === 0 ? "src" : "data-src";
       var load = i === 0 && cardIdx < 2 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-      return "<img " + attr + '="' + escapeHtml(u) + '" alt="' + escapeHtml(item.title) + " 사진 " + (i + 1) + '" class="' + (i === 0 ? "active" : "") + '" ' + load + ' decoding="async" onerror="this.remove();" />';
+      return "<img " + attr + '="' + escapeHtml(u) + '" alt="' + escapeHtml(item.title) + " 사진 " + (i + 1) + '" class="' + (i === 0 ? "active" : "") + '" ' + load + ' decoding="async" referrerpolicy="no-referrer"' + (altPhotoUrl(u) ? ' data-alt="' + escapeHtml(altPhotoUrl(u)) + '"' : '') + ' onerror="var a=this.getAttribute(\'data-alt\');if(a){this.removeAttribute(\'data-alt\');this.src=a;}else{this.remove();}" />';
     }).join("");
     var dots = urls.length >= 2
       ? '<div class="slide-dots">' + urls.map(function (_, i) { return '<span class="slide-dot ' + (i === 0 ? "active" : "") + '"></span>'; }).join("") + "</div>" : "";
