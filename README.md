@@ -14,7 +14,9 @@ shop/index.html       상가 임대 페이지 (지도 + 매물 목록, 이 파�
 oneroom/index.html    원투룸 임대 페이지
 apt/index.html        아파트 전월세/매매 페이지   (메뉴에서는 아직 "준비중")
 building/index.html   다가구/건물 매매 페이지     (메뉴에서는 아직 "준비중")
-land/index.html       토지 페이지                (메뉴에서는 아직 "준비중")
+land/index.html       토지 매매 페이지           (assets/land.js 사용)
+land-rent/index.html  토지 임대 페이지           (assets/land.js 사용)
+assets/land.js        토지 전용 목록 화면 (매매/임대 공용, 카드에 지정한 항목만 표시)
 ```
 
 ## 매물 데이터 (통합 매물장)
@@ -44,3 +46,10 @@ land/index.html       토지 페이지                (메뉴에서는 아직 "�
 - 상가 지도는 카카오 JavaScript 키(shop/index.html 맨 위 KAKAO_JS_KEY)를 사용합니다. 카카오 개발자센터의 플랫폼(Web) 도메인에
   https://mohkyun33.github.io 가 등록되어 있어야 합니다.
 - oneroom/app.js, oneroom/style.css 는 assets/listing.js, assets/listing.css 로 대체되어 더 이상 쓰이지 않습니다(저장소에 남아 있으면 삭제해도 됩니다).
+
+## 토지 매물장 (토지 탭)
+- 기본 열(상태, 매물번호, 소재지, 지도용주소, 종류, 거래형태, 가격, 면적, 매물명/특징, 사진)은 다른 탭과 같습니다.
+- 토지 전용 공개 열은 제목 앞에 [공개] 를 붙여 오른쪽에 추가합니다: [공개]용도지역, [공개]지목별내역, [공개]도로접면, [공개]상세설명
+- 상세주소, 연락처, 메모, 등록일은 내부 열이라 홈페이지로 나가지 않습니다(Code.gs 규칙).
+- 거래형태가 "매매" 이면 토지 매매 페이지, "임대" 이면 토지 임대 페이지에 먼저 표시됩니다(각 페이지에서 필터로 전환 가능).
+- 토지 페이지를 먼저 연결하려면 data/site.js 의 window.LAND_API 에 통합 매물장 웹앱 주소를 넣으세요.
