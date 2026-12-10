@@ -16,7 +16,7 @@ window.LISTING_API = "";
 
 // (선택) 토지 페이지만 먼저 통합 매물장으로 연결하고 싶을 때, 같은 웹앱 주소를 여기에 넣으세요.
 // 비워 두면 위 LISTING_API 를 따라갑니다. 상가/원투룸은 LISTING_API 가 비어 있는 동안 예전 방식 그대로입니다.
-window.LAND_API = "";
+window.LAND_API = "https://script.google.com/macros/s/AKfycbz16rS1D1EZE0bhdlzGv_BzPE6uq5pdFbSwORVd9XTepRIQSek3rmKyNuM2xD_3udQqlQ/exec";
 
 // 메뉴/카드 목록 — 새 매물 종류는 항목 1개만 추가하면 메인 카드와 상단 메뉴에 자동 반영됩니다.
 // status: "active"(클릭 가능) | "soon"(준비중, 클릭 불가)
