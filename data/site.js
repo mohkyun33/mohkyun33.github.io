@@ -28,5 +28,5 @@ window.CATEGORIES = [
   { id: "building", icon: "🏘️", title: "다가구/건물 매매", tag: "매매", desc: "다가구주택·꼬마빌딩 매매",
     url: "building/", status: "soon" },
   { id: "land",     icon: "🌱", title: "토지",            tag: "매매·임대", desc: "대전·충청 토지 매물",
-    url: "land/", status: "soon" }
+    url: "land/", status: "active" }
 ];
