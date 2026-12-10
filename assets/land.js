@@ -1,13 +1,13 @@
-// 토지 매물 목록 페이지 (토지 매매 / 토지 임대 공용)
+// 토지 매물 목록 페이지 
 // 사용: <body data-sheet="토지" data-trade="임대"> — data-trade 는 처음 보여줄 거래형태(없으면 전체)
-// 데이터: window.LAND_API(있으면) 또는 window.LISTING_API (통합 매물장 웹앱) 의 ?sheet=토지
+// 데이터: window.LISTING_API (통합 매물장 웹앱) 의 ?sheet=토지
 // 카드에는 아래에 지정한 항목만 표시합니다(시트에서 내려온 다른 값은 화면에 쓰지 않음).
 (function () {
   var body = document.body;
   var SHEET = body.dataset.sheet || "토지";
   var DEFAULT_TRADE = body.dataset.trade || "";
   var PHONE = (window.SITE && window.SITE.phone) || "010-5788-0894";
-  var API = String(window.LAND_API || window.LISTING_API || "").trim();
+  var API = String(window.LISTING_API || "").trim();
   var ITEMS_PER_PAGE = 8, PAGE_GROUP_SIZE = 5, SLIDE_INTERVAL_MS = 3000;
   var CACHE_KEY = "land_v2_" + SHEET;
   var HIDDEN_STATUS = ["거래완료", "완료", "계약완료", "숨김", "비공개"];

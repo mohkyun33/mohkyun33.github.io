@@ -14,9 +14,6 @@ window.SITE = {
 // 비워 두면 예전 방식(상가: 예전 구글시트 직접 / 원투룸: 예전 Apps Script)으로 그대로 동작합니다.
 window.LISTING_API = "";
 
-// (선택) 토지 페이지만 먼저 통합 매물장으로 연결하고 싶을 때, 같은 웹앱 주소를 여기에 넣으세요.
-// 비워 두면 위 LISTING_API 를 따라갑니다. 상가/원투룸은 LISTING_API 가 비어 있는 동안 예전 방식 그대로입니다.
-window.LAND_API = "https://script.google.com/macros/s/AKfycbz16rS1D1EZE0bhdlzGv_BzPE6uq5pdFbSwORVd9XTepRIQSek3rmKyNuM2xD_3udQqlQ/exec";
 
 // 메뉴/카드 목록 — 새 매물 종류는 항목 1개만 추가하면 메인 카드와 상단 메뉴에 자동 반영됩니다.
 // status: "active"(클릭 가능) | "soon"(준비중, 클릭 불가)
@@ -30,8 +27,6 @@ window.CATEGORIES = [
     url: "apt/", status: "soon" },
   { id: "building", icon: "🏘️", title: "다가구/건물 매매", tag: "매매", desc: "다가구주택·꼬마빌딩 매매",
     url: "building/", status: "soon" },
-  { id: "land",     icon: "🌱", title: "토지 매매",       tag: "매매", desc: "대전·충청 토지 매매 매물",
-    url: "land/", status: "active" },
-  { id: "landrent", icon: "🚜", title: "토지 임대",       tag: "임대", desc: "주차장·야적장·창고부지 토지 임대",
-    url: "land-rent/", status: "active" }
+  { id: "land",     icon: "🌱", title: "토지",            tag: "매매·임대", desc: "대전·충청 토지 매물",
+    url: "land/", status: "active" }
 ];
