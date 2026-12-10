@@ -1,0 +1,11 @@
+/* 검색 최적화용 정적 소개/FAQ 영역 (매물 목록과 상관없이 항상 표시) */
+.seo-box{box-sizing:border-box;margin:18px 0;padding:22px 24px;background:#fff;border:1px solid #dbe4f0;border-radius:14px;color:#0f172a;line-height:1.75;font-size:14.5px;font-family:inherit;text-align:left}
+.seo-box h2{margin:0 0 10px;font-size:19px;font-weight:800;letter-spacing:-.02em;color:#0f172a}
+.seo-box h2:not(:first-child){margin-top:22px}
+.seo-box h3{margin:16px 0 4px;font-size:15px;font-weight:700;color:#1e3a8a}
+.seo-box p{margin:0 0 8px;color:#334155}
+.seo-box a{color:#1d4ed8}
+.seo-box .seo-note{margin-top:14px;font-size:12.5px;color:#64748b}
+.seo-box .seo-office{margin-top:14px;padding:12px 14px;background:#f8fafc;border-radius:10px;font-size:13px;color:#334155;line-height:1.8}
+.seo-box .seo-links{margin-top:12px;font-size:13px;color:#334155}
+@media(max-width:600px){.seo-box{padding:18px 16px;font-size:14px}.seo-box h2{font-size:17px}}

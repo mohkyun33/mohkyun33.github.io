@@ -12,7 +12,7 @@ window.SITE = {
 
 // 통합 매물장 웹앱 주소 (Apps Script 배포 후 나오는 https://script.google.com/macros/s/.../exec 를 따옴표 안에 붙여넣기)
 // 비워 두면 예전 방식(상가: 예전 구글시트 직접 / 원투룸: 예전 Apps Script)으로 그대로 동작합니다.
-window.LISTING_API = "https://script.google.com/macros/s/AKfycbznDzqqAvBz7U8YZNurCXxEbPLLM-291lunegHuVMpLWOuu3t2CGWC9T1wTntIDcNgDCg/exec";
+window.LISTING_API = "";
 
 
 // 메뉴/카드 목록 — 새 매물 종류는 항목 1개만 추가하면 메인 카드와 상단 메뉴에 자동 반영됩니다.
