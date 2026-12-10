@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mohkyun33.github.io/sitemap.xml
+Sitemap: https://primeland.kr/sitemap.xml

@@ -42,8 +42,9 @@ assets/land.js        토지 전용 목록 화면 (카드에 지정한 항목만
 
 ## 참고
 - 상가 페이지는 shop/ 에 완전히 통합되었습니다. 별도 저장소 doan-map 은 삭제해도 이 사이트에 영향이 없습니다.
+- 대표 도메인은 https://primeland.kr 입니다(canonical·sitemap·robots 기준). GitHub Pages 설정(Settings → Pages)에서 Custom domain 이 primeland.kr 이고 Enforce HTTPS 가 켜져 있어야 하며, 저장소 맨 위의 CNAME 파일은 삭제·덮어쓰기하지 마세요.
 - 상가 지도는 카카오 JavaScript 키(shop/index.html 맨 위 KAKAO_JS_KEY)를 사용합니다. 카카오 개발자센터의 플랫폼(Web) 도메인에
-  https://mohkyun33.github.io 가 등록되어 있어야 합니다.
+  https://mohkyun33.github.io 와 https://primeland.kr 두 주소가 모두 등록되어 있어야 합니다.
 - oneroom/app.js, oneroom/style.css 는 assets/listing.js, assets/listing.css 로 대체되어 더 이상 쓰이지 않습니다(저장소에 남아 있으면 삭제해도 됩니다).
 
 ## 토지 매물장 (토지 탭)
