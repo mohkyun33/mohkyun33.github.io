@@ -1,18 +1,18 @@
 // 토지 매물 목록 페이지 
-// 사용: <body data-sheet="토지" data-trade="임대"> — data-trade 는 처음 보여줄 거래형태(없으면 전체)
+// 사용: <body data-sheet="토지" data-region="대전"> — data-region 은 처음 보여줄 지역(없으면 전체)
 // 데이터: window.LISTING_API (통합 매물장 웹앱) 의 ?sheet=토지
 // 카드에는 아래에 지정한 항목만 표시합니다(시트에서 내려온 다른 값은 화면에 쓰지 않음).
 (function () {
   var body = document.body;
   var SHEET = body.dataset.sheet || "토지";
-  var DEFAULT_TRADE = body.dataset.trade || "";
+  var DEFAULT_REGION = body.dataset.region || "";
   var PHONE = (window.SITE && window.SITE.phone) || "010-5788-0894";
   var API = String(window.LISTING_API || "").trim();
   var ITEMS_PER_PAGE = 8, PAGE_GROUP_SIZE = 5, SLIDE_INTERVAL_MS = 3000;
-  var CACHE_KEY = "land_v2_" + SHEET;
+  var CACHE_KEY = "land_v3_" + SHEET;
   var HIDDEN_STATUS = ["거래완료", "완료", "계약완료", "숨김", "비공개"];
   // 시트 열 제목이 [공개]지목별 내역 이어도 웹앱은 공백을 제거해 "지목별내역"으로 내려줍니다.
-  var KEYS = ["상태", "매물번호", "거래형태", "종류", "소재지", "면적", "가격", "용도지역", "지목별내역", "지목별 내역", "도로접면", "매물명/특징", "상세설명", "사진"];
+  var KEYS = ["상태", "매물번호", "거래형태", "종류", "소재지", "면적", "가격", "용도지역", "지목별내역", "지목별 내역", "도로접면", "매물명/특징", "상세설명", "사진", "지역", "지도용주소"];
 
   var listings = [], currentPage = 1, slideTimers = [];
 
@@ -76,10 +76,37 @@
       .filter(function (u) { return /^https?:\/\//i.test(u); }).map(normalizeDriveImageUrl);
   }
 
+  // ---- 지역 분류 (필터용) ----
+  // 소재지(없으면 지도용주소)에서 지역명을 찾아 분류합니다. 예) "논산시 벌곡면" → 논산, "대전 서구" → 대전
+  // 목록에 없는 충청권(천안·아산·충주 등)은 "충청", 충청권 밖은 "전국" 으로 분류합니다.
+  // 시트에 [공개]지역 열을 만들고 위 12개 중 하나를 적으면 그 값이 우선합니다.
+  var REGIONS = ["대전", "논산", "금산", "옥천", "영동", "공주", "부여", "계룡", "세종", "청주", "충청", "전국"];
+  var REGION_PATTERNS = REGIONS.slice(0, 10).map(function (r) {
+    return [r, new RegExp("(^|[\\s,(])" + r + "(특별자치시|광역시|특별시|시|군)?(?=[\\s,)]|$)")];
+  });
+  var CHUNGCHEONG_RE = /충청|충남|충북|천안|아산|보령|서산|당진|태안|홍성|예산|청양|서천|충주|제천|보은|괴산|증평|진천|음성|단양/;
+  function detectRegion(explicit, location, mapAddr) {
+    explicit = String(explicit || "").trim();
+    if (REGIONS.indexOf(explicit) >= 0) return explicit;
+    var texts = [String(location || ""), String(mapAddr || "")];
+    for (var t = 0; t < texts.length; t++) {
+      var best = null, bestIdx = 1e9;
+      REGION_PATTERNS.forEach(function (p) {
+        var m = p[1].exec(texts[t]);
+        if (m && m.index < bestIdx) { best = p[0]; bestIdx = m.index; }
+      });
+      if (best) return best;
+    }
+    var all = texts.join(" ").trim();
+    if (!all) return "";
+    return CHUNGCHEONG_RE.test(all) ? "충청" : "전국";
+  }
+
   function toListing(it) {
     var v = function (k) { return String(it[k] == null ? "" : it[k]).trim(); };
     return {
       listingNo: v("매물번호"), tradeType: v("거래형태"), kind: v("종류"), location: v("소재지"),
+      region: detectRegion(v("지역"), v("소재지"), v("지도용주소")),
       area: v("면적"), price: v("가격") || "문의", zone: v("용도지역"), detail: v("지목별내역") || v("지목별 내역"),
       road: v("도로접면"), title: v("매물명/특징") || v("소재지") || "토지 매물", desc: v("상세설명"),
       photoUrls: parsePhotoUrls(v("사진"))
@@ -92,9 +119,9 @@
   }
 
   function getFiltered() {
-    var tEl = $("filter-trade");
-    var t = tEl ? tEl.value : "";
-    return listings.filter(function (i) { return !t || i.tradeType.indexOf(t) >= 0; });
+    var rEl = $("filter-region");
+    var r = rEl ? rEl.value : "";
+    return listings.filter(function (i) { return !r || i.region === r; });
   }
 
   function initPhotoSliders() {
@@ -255,10 +282,10 @@
     ".land-more p{margin:8px 0 0;line-height:1.6;white-space:pre-line}.land-call{font-weight:700;text-decoration:none}";
   document.head.appendChild(st);
 
-  var tradeEl = $("filter-trade");
-  if (tradeEl) {
-    if (DEFAULT_TRADE) tradeEl.value = DEFAULT_TRADE;
-    tradeEl.addEventListener("change", function () { currentPage = 1; render(); });
+  var regionEl = $("filter-region");
+  if (regionEl) {
+    if (DEFAULT_REGION) regionEl.value = DEFAULT_REGION;
+    regionEl.addEventListener("change", function () { currentPage = 1; render(); });
   }
   loadListings();
 })();
