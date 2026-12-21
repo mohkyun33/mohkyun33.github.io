@@ -9,11 +9,13 @@
   var PHONE = (window.SITE && window.SITE.phone) || "010-5788-0894";
   var API = String(window.LISTING_API || "").trim();
   var ITEMS_PER_PAGE = 8, PAGE_GROUP_SIZE = 5, SLIDE_INTERVAL_MS = 3000;
-  var CACHE_KEY = "redev_v1_" + SHEET;
+  var CACHE_KEY = "redev_v2_" + SHEET;
   var HIDDEN_STATUS = ["거래완료", "완료", "계약완료", "숨김", "비공개"];
   var KEYS = ["상태", "매물번호", "거래형태", "종류", "소재지", "면적", "가격", "매물명/특징", "사진",
     "구역명", "사업단계", "신청평형", "대지지분", "권리가액", "프리미엄", "기보증금_대출", "초기실투자금",
-    "추가분담금_총매수가", "승계가능여부", "권리산정기준일", "상세설명"];
+    "추가분담금_총매수가", "승계가능여부", "권리산정기준일", "상세설명",
+    // 기존 건축물 필수 기재사항(공인중개사법 시행령 제17조의2) — 펼침 메뉴에 표시
+    "층/총층", "입주가능일", "방향", "방수/욕실수", "사용승인일", "주차", "관리비"];
 
   var listings = [], currentPage = 1, slideTimers = [];
 
@@ -58,7 +60,9 @@
       zone: zone, stage: v("사업단계"), pyeong: v("신청평형"), landShare: v("대지지분"),
       right: v("권리가액"), premium: v("프리미엄"), depositLoan: v("기보증금_대출"), invest: v("초기실투자금"),
       extraTotal: v("추가분담금_총매수가"), succ: v("승계가능여부"), baseDate: v("권리산정기준일"),
-      desc: v("상세설명"), photoUrls: parsePhotoUrls(v("사진"))
+      desc: v("상세설명"), photoUrls: parsePhotoUrls(v("사진")),
+      floor: v("층/총층"), moveIn: v("입주가능일"), direction: v("방향"), rooms: v("방수/욕실수"),
+      useDate: v("사용승인일"), parking: v("주차"), mgmt: v("관리비")
     };
   }
   function itemsToListings(items) {
@@ -170,6 +174,27 @@
     }).join("");
   }
 
+  // 기존 건축물 필수 기재사항 (공인중개사법 시행령 제17조의2) — "상세설명 보기" 펼침 메뉴 안에 표시
+  // 값이 비어 있어도 항목은 항상 보여주고, 비어 있으면 "확인필요"로 표시합니다.
+  function buildingHtml(item) {
+    var rows = [
+      ["소재지", item.location, true], ["면적", item.area],
+      ["가격", item.price === "문의" ? "" : item.price], ["종류", item.kind],
+      ["거래형태", item.tradeType], ["해당 층 / 총 층수", item.floor],
+      ["사용승인일", item.useDate], ["방향", item.direction],
+      ["방 / 욕실 수", item.rooms], ["입주가능일", item.moveIn],
+      ["주차대수", item.parking], ["관리비", item.mgmt]
+    ];
+    var li = rows.map(function (r) {
+      var val = String(r[1] || "").trim();
+      return "<li" + (r[2] ? ' class="full"' : "") + '><span class="bld-key">' + escapeHtml(r[0]) + ':</span> ' +
+        (val ? '<span class="bld-val">' + escapeHtml(val) + "</span>" : '<span class="bld-val empty">확인필요</span>') + "</li>";
+    }).join("");
+    return '<div class="bld-box"><div class="bld-title">기존 건축물 필수 기재사항</div><ul class="bld-grid">' + li + "</ul>" +
+      '<div class="bld-note">※ 재개발 구역 내 기존(종전) 건축물 기준 정보입니다. 정확한 내용은 건축물대장 등 공부를 확인해 안내해 드립니다.</div>' +
+      "</div>";
+  }
+
   function footerHtml(item) {
     var no = item.listingNo ? "매물번호: " + escapeHtml(item.listingNo) + " · " : "";
     return '<div class="card-footer-meta">' + no + '<a class="redev-call" href="tel:' + escapeHtml(PHONE) + '">📞 문의 ' + escapeHtml(PHONE) + "</a></div>";
@@ -191,8 +216,8 @@
     var s = (currentPage - 1) * ITEMS_PER_PAGE;
     grid.innerHTML = filtered.slice(s, s + ITEMS_PER_PAGE).map(function (item, n) {
       var multi = (item.photoUrls || []).length >= 2;
-      var more = item.desc
-        ? '<details class="redev-more"><summary>상세설명 보기</summary><p>' + escapeHtml(item.desc) + "</p></details>" : "";
+      var more = '<details class="redev-more"><summary>상세설명 보기</summary>' + buildingHtml(item) +
+        (item.desc ? '<div class="bld-title bld-desc-title">상세설명</div><p>' + escapeHtml(item.desc) + "</p>" : "") + "</details>";
       var badge = item.stage || item.tradeType || "재개발";
       return '<article class="listing-card"><div class="card-thumb" data-multi-photo="' + multi + '">' + thumbHtml(item, n) + "</div>" +
         '<div class="card-body"><div class="badge-row"><span class="trade-badge">' + escapeHtml(badge) + '</span><span class="kind-text">' + escapeHtml(item.kind) + "</span></div>" +
