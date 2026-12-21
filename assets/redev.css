@@ -1,6 +1,6 @@
 /* 재개발 페이지 전용 디자인 (assets/listing.css 위에 덧씌움 — 다른 페이지에는 영향 없음) */
 .oneroom.redev{--accent:#be123c;--accent-soft:#fff1f3;--badge-bg:#ffe4e9;--badge-text:#9f1239}
-.redev .section-1{background-image:linear-gradient(rgba(15,23,42,.60),rgba(15,23,42,.72)),url("redev-hero.jpg");background-position:center 50%}
+.redev .section-1{background-image:linear-gradient(rgba(15,23,42,.40),rgba(15,23,42,.55)),url("redev-hero.jpg");background-position:center 50%}
 .redev .consult-btn{border-color:#fecdd3}
 .redev .page-btn:hover:not(:disabled){border-color:#fda4af}
 .redev-note{margin:0;padding:10px 14px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;font-size:12.5px;line-height:1.6;color:#7c2d12}
