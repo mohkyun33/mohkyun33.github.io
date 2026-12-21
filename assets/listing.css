@@ -43,3 +43,5 @@
 .sk .card-thumb,.sk i{background:linear-gradient(90deg,#eef2f7 25%,#f8fafc 50%,#eef2f7 75%);background-size:200% 100%;animation:sk 1.2s infinite}
 .sk .card-body{gap:10px}.sk i{display:block;height:14px;border-radius:6px}.sk i:nth-child(2){width:60%}.sk i:nth-child(3){width:80%;height:56px}
 @keyframes sk{to{background-position:-200% 0}}
+
+body[data-page="land"] .section-1{background-image:linear-gradient(rgba(15,23,42,.40),rgba(15,23,42,.55)),url("land-hero.jpg");background-position:center 50%}
