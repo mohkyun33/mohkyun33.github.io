@@ -32,15 +32,49 @@
     var t = String(url || "").trim();
     if (!t) return "";
     var f = t.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-    if (f && f[1]) return "https://lh3.googleusercontent.com/d/" + f[1] + "=w1000";
+    if (f && f[1]) return "https://lh3.googleusercontent.com/d/" + f[1];
     var p = t.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-    if (p && p[1] && t.indexOf("drive.google.com") >= 0) return "https://lh3.googleusercontent.com/d/" + p[1] + "=w1000";
+    if (p && p[1] && t.indexOf("drive.google.com") >= 0) return "https://lh3.googleusercontent.com/d/" + p[1];
     return t;
   }
-  // 직접 주소가 막히는 브라우저(삼성 인터넷 등)에 대비한 대체 주소
-  function altPhotoUrl(u) {
+  // 사진 주소가 막히는 브라우저(삼성 인터넷 등) 대비: 주소 여러 개를 순서대로 시도합니다.
+  // 1순위는 상가 페이지와 같은 형태(lh3 .../d/파일ID), 이후 크기 지정 → 드라이브 썸네일 → 드라이브 보기 주소
+  function fallbackUrls(u) {
     var m = String(u).match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
-    return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1000" : "";
+    if (!m) return "";
+    return ["https://lh3.googleusercontent.com/d/" + m[1] + "=w1000",
+      "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1000",
+      "https://drive.google.com/uc?export=view&id=" + m[1]].join("|");
+  }
+  // 사진이 안 열리면 다음 주소로 교체, 모두 실패하면 '사진 준비중'으로 대체 (inline onerror 와 점검 타이머가 함께 사용)
+  window.primeImgNext = window.primeImgNext || function (img) {
+    if (!img || !img.parentNode) return;
+    var f = img.getAttribute("data-fb") || "";
+    if (f) {
+      var a = f.split("|");
+      img.setAttribute("data-fb", a.slice(1).join("|"));
+      img.src = a[0];
+      return;
+    }
+    var box = img.parentNode;
+    img.onerror = null;
+    img.parentNode.removeChild(img);
+    if (!box.querySelector("img") && !box.querySelector(".photo-placeholder")) {
+      var ph = document.createElement("div");
+      ph.className = "photo-placeholder";
+      ph.innerHTML = '<div class="label">사진 준비중</div>';
+      box.insertBefore(ph, box.firstChild);
+    }
+  };
+  // 첫 사진이 5초 안에 뜨지 않으면(오류 없이 멈춘 경우 포함) 다음 주소를 시도합니다.
+  function watchFirstPhotos() {
+    [5000, 10000, 15000].forEach(function (ms) {
+      slideTimers.push(setTimeout(function () {
+        document.querySelectorAll(".card-thumb img.active").forEach(function (im) {
+          if (im.getAttribute("src") && !(im.complete && im.naturalWidth > 0)) window.primeImgNext(im);
+        });
+      }, ms));
+    });
   }
   function parsePhotoUrls(raw) {
     if (!raw) return [];
@@ -98,6 +132,7 @@
   // ── 사진 슬라이드 ──
   function initPhotoSliders() {
     clearSlideTimers();
+    watchFirstPhotos();
     document.querySelectorAll('.card-thumb[data-multi-photo="true"]').forEach(function (box, idx) {
       var imgs = box.querySelectorAll("img"), dots = box.querySelectorAll(".slide-dot");
       if (imgs.length < 2) return;
@@ -147,8 +182,9 @@
       return '<div class="photo-placeholder"><div class="label">사진 준비중</div><div class="code">' + escapeHtml(item.listingNo) + "</div></div>";
     var imgs = urls.map(function (u, i) {
       var attr = i === 0 ? "src" : "data-src";
-      var load = i === 0 && cardIdx < 2 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-      return "<img " + attr + '="' + escapeHtml(u) + '" alt="' + escapeHtml(item.title) + " 사진 " + (i + 1) + '" class="' + (i === 0 ? "active" : "") + '" ' + load + ' decoding="async" referrerpolicy="no-referrer"' + (altPhotoUrl(u) ? ' data-alt="' + escapeHtml(altPhotoUrl(u)) + '"' : '') + ' onerror="var a=this.getAttribute(\'data-alt\');if(a){this.removeAttribute(\'data-alt\');this.src=a;}else{this.remove();}" />';
+      // 첫 사진은 바로 불러오고(상가 페이지와 같은 방식), 나머지는 슬라이드 때 불러옵니다.
+      var fb = fallbackUrls(u);
+      return "<img " + attr + '="' + escapeHtml(u) + '" alt="' + escapeHtml(item.title) + " 사진 " + (i + 1) + '" class="' + (i === 0 ? "active" : "") + '" referrerpolicy="no-referrer"' + (fb ? ' data-fb="' + escapeHtml(fb) + '"' : '') + ' onerror="primeImgNext(this)" />';
     }).join("");
     var dots = urls.length >= 2
       ? '<div class="slide-dots">' + urls.map(function (_, i) { return '<span class="slide-dot ' + (i === 0 ? "active" : "") + '"></span>'; }).join("") + "</div>" : "";
