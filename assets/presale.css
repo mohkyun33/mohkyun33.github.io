@@ -1,0 +1,27 @@
+/* 분양권 페이지 전용 디자인 (assets/listing.css 위에 덧씌움 — 다른 페이지에는 영향 없음) */
+.oneroom.presale{--accent:#0f766e;--accent-soft:#effcf9;--badge-bg:#ccfbf1;--badge-text:#115e59}
+.presale .section-1{background-image:linear-gradient(rgba(15,23,42,.40),rgba(15,23,42,.55)),url("presale-hero.jpg");background-position:center 50%}
+.presale .consult-btn{border-color:#99f6e4}
+.presale .page-btn:hover:not(:disabled){border-color:#5eead4}
+.presale-note{margin:0;padding:10px 14px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;font-size:12.5px;line-height:1.6;color:#7c2d12}
+.zone-text{font-size:13px;font-weight:700;color:var(--badge-text);margin:-2px 0 6px}
+.money-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.money-box{background:var(--accent-soft);border:1px solid #99f6e4;border-radius:8px;padding:8px 10px;min-width:0}
+.money-box.only{grid-column:1/-1}
+.money-key{display:block;font-size:11.5px;font-weight:600;color:#115e59;margin-bottom:2px}
+.money-val{display:block;font-size:15px;font-weight:800;color:#134e4a;word-break:keep-all}
+.presale-more{margin:10px 0 0;font-size:.92em}
+.presale-more summary{cursor:pointer;font-weight:600}
+.presale-more p{margin:8px 0 0;line-height:1.6;white-space:pre-line}
+.presale-call{font-weight:700;text-decoration:none}
+@media(max-width:380px){.money-grid{grid-template-columns:1fr}}
+/* 기존 건축물 필수 기재사항 (상세설명 펼침 메뉴 안) */
+.bld-box{margin:10px 0 0;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}
+.bld-title{font-size:12.5px;font-weight:800;color:#115e59;margin:0 0 6px}
+.bld-desc-title{margin:12px 0 0}
+.bld-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;font-size:12.5px;line-height:1.5}
+.bld-grid li.full{grid-column:1/-1}
+.bld-key{color:#64748b;font-weight:600}.bld-val{color:#0f172a;font-weight:500}
+.bld-val.empty{color:#b45309}
+.presale-more .bld-note{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:#64748b;white-space:normal}
+@media(max-width:380px){.bld-grid{grid-template-columns:1fr}}

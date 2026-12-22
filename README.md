@@ -79,3 +79,7 @@ assets/redev.css      재개발 페이지 전용 디자인 (listing.css 위에 �
 
 ## 웹앱 주소(data/api.js)
 - 통합 매물장 웹앱 주소는 data/api.js 한 곳에만 넣습니다. 한 번 넣은 뒤에는 이 파일을 덮어쓰지 마세요(site.js 등을 교체해도 주소가 유지됩니다).
+
+## 분양권 페이지 (r16)
+- presale/index.html, assets/presale.js, presale.css, presale-hero.jpg. 시트 탭 "분양권", 단지명 필터.
+- Code.gs PUBLIC_SHEETS 에 "분양권" 추가 후 웹앱을 "새 버전"으로 다시 배포하세요.
