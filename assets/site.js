@@ -1,5 +1,8 @@
 // 공통 헤더/푸터/카드 렌더링. 각 페이지는 <body data-root="../" data-page="apt"> 만 지정하면 됩니다.
 (function () {
+  // ▼ 매물접수 주소: 따옴표 안에 붙여넣으세요. 비워 두면 그 버튼은 숨겨집니다.
+  var TALK_URL  = "https://talk.naver.com/profile/w8bjjw5";   // 네이버 톡톡
+  var KAKAO_URL = "https://open.kakao.com/o/sz8exG2i";   // 카카오 오픈채팅
   var S = window.SITE, C = window.CATEGORIES;
   var root = document.body.dataset.root || "";
   var page = document.body.dataset.page || "";
@@ -9,11 +12,17 @@
     return '<a class="' + cls + (c.id === page ? " on" : "") + '" href="' + href(c) + '"' +
       (c.external ? ' target="_blank" rel="noopener"' : "") + ">" + c.title + "</a>";
   }
+  function chip(url, cls, text, name) {
+    return url ? '<a class="chip ' + cls + '" href="' + url + '" target="_blank" rel="noopener" aria-label="' + name + '로 매물접수">💬 ' + text + "</a>" : "";
+  }
+  var ask = chip(TALK_URL, "talk", "톡톡", "네이버 톡톡") + chip(KAKAO_URL, "kakao", "카톡", "카카오 오픈채팅");
+  if (ask) ask = '<div class="ask"><span>매물접수</span>' + ask + "</div>";
   var h = document.getElementById("site-header");
   if (h) h.innerHTML =
     '<div class="bar"><a class="brand" href="' + root + 'index.html">' + S.name + "</a>" +
     '<nav>' + C.map(function (c) { return link(c, "nav-i"); }).join("") + "</nav>" +
-    '<a class="call" href="tel:' + S.phone + '">📞 ' + S.phone + "</a></div>";
+    ask +
+    '<a class="call" href="tel:' + S.phone + '" aria-label="전화 ' + S.phone + '">📞<span class="num"> ' + S.phone + "</span></a></div>";
   var f = document.getElementById("site-footer");
   if (f) f.innerHTML =
     "<p><b>" + S.office + "</b> | 대표 공인중개사: " + S.ceo + " | 등록번호: " + S.license + "</p>" +

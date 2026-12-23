@@ -19,3 +19,16 @@
   #site-header .nav-i{padding:5px 10px;font-size:13px;flex:none}
   #site-header .nav-i.off{display:none}
 }
+
+/* 매물접수 버튼 */
+#site-header .ask{display:flex;align-items:center;gap:5px;font-size:12px;color:#4b5563;white-space:nowrap}
+#site-header .ask a.chip{display:inline-flex;align-items:center;height:30px;padding:0 9px;border-radius:15px;font-size:12px;font-weight:700}
+#site-header .ask a.talk{background:#03c75a;color:#fff}
+#site-header .ask a.kakao{background:#fee500;color:#191919}
+@media(max-width:600px){
+  #site-header .ask{order:1;gap:4px;font-size:11px}
+  #site-header .call .num{display:none}
+  #site-header .call{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid #0f6b72;border-radius:50%}
+}
+@media(max-width:600px){#site-header .brand{white-space:nowrap;min-width:0}}
+@media(max-width:399px){#site-header .ask span{display:none}}
