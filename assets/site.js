@@ -2,7 +2,7 @@
 (function () {
   // ▼ 매물접수 주소: 따옴표 안에 붙여넣으세요. 비워 두면 그 버튼은 숨겨집니다.
   var TALK_URL  = "https://talk.naver.com/profile/w8bjjw5";   // 네이버 톡톡
-  var KAKAO_URL = "https://open.kakao.com/o/sz8exG2i";   // 카카오 오픈채팅
+  var KAKAO_URL = "https://open.kakao.com/o/sQ09SG2i";   // 카카오 오픈채팅
   var S = window.SITE, C = window.CATEGORIES;
   var root = document.body.dataset.root || "";
   var page = document.body.dataset.page || "";
